@@ -1,0 +1,824 @@
+%
+\documentclass{jaa}
+\usepackage[numbers, authoryear]{natbib}
+\usepackage{orcidlink}
+
+\bibliographystyle{apj}
+%%
+%%download jaa.cls and save it in the folder of  your source file
+%%
+
+%%suggested packages to be included
+% \usepackage{graphicx}
+% \usepackage{hyperref}
+
+\usepackage{dcolumn}
+\usepackage{bm}
+\usepackage{makecell}
+\usepackage{braket}
+\usepackage{lipsum}
+\usepackage{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[export]{adjustbox}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, linkcolor=red, urlcolor=blue, citecolor=blue]{hyperref}
+
+%%The following packages are included with the class file.
+%%Please download if these packages are not included
+%%in your local TeX distribution
+%%txfonts,balance,textcase,float,amsmath
+%%
+\makeatletter
+\DeclareRobustCommand{\HI}{%
+  \mbox{H\check@mathfonts\fontsize\sf@size\z@\selectfont I}%
+}
+\makeatother
+
+\begin{document}\sloppy
+
+%%paper title
+%%For line breaks \\ can be used within title
+\title{Observations of the 21 cm \HI{} Line from the Milky Way galaxy using Pyramidal Horn Radio Telescope}
+
+
+%%author names are separated by comma (,)
+%%use \and before the last author name
+%%use a * along with the number separated by comma
+%% for the  author for correspondence
+%%\textsuperscript{number} is used for affiliation
+%%\affilOne, \affilTwo etc., upto \affilTwentyfive is possible
+%%Please note the first letter after \affil is capitalised in the command
+%%
+
+
+\author{KAUSTAV BHATTACHARJEE\textsuperscript{1,2,*}\orcidlink{0000-0001-7437-3916}, HIMANSHU GROVER\textsuperscript{1}\orcidlink{0009-0004-1150-6151} and P. ARUMUGAM\textsuperscript{1}\orcidlink{0000-0001-9624-8024}}
+\affilOne{\textsuperscript{1}Indian Institute of Technology Roorkee, Roorkee 247667, India\\}
+\affilTwo{\textsuperscript{2}Raman Research Institute, Bengaluru 560080, India.}
+
+%%escape two column mode for title, affiliation and abstract
+%%by giving \twocolumn command as shown
+
+\twocolumn[{
+
+\maketitle
+
+%%include \corres to print the corresponding author Email id
+% \corres{kaustav\_b@ph.iitr.ac.in}
+\corres{\href{mailto:kaustav_b@ph.iitr.ac.in}{kaustav\_b@ph.iitr.ac.in}}
+%%include \msinfo for
+%%manuscript information such as
+%%received, revised and accepted dates
+%%
+\msinfo{31 October 2025}{1 November 2025}
+
+%%abstract
+\begin{abstract}
+We present the design, implementation, and operation of a pyramidal horn radio telescope built for detecting the galactic 21 cm neutral hydrogen line emission. The system employs an SDR-based pipeline to obtain drift-scan observations, which were calibrated and processed to generate \HI{} sky maps, a Galactic rotation curve and spiral arm features. This demonstrates that this low-cost system is effective both for educational purposes and scientific exploration of Galactic structure at radio frequencies.
+\end{abstract}
+
+%%insert keywords separated by 3 hyphens using \keywords{words}
+\keywords{Radio telescope---21 cm line---Neutral hydrogen---Pyramidal horn antenna---SDR---Galactic rotation curve---Spiral arms.}
+
+
+
+}]
+%%close the twocolumn escape here
+
+%%include \doinum{number}for the DOI number in the header
+%%include \volnum{number} for the volume number in the header
+%%include \year{yyyy} for  year of publication in the header
+%%include \pgrange{num--num} page range of article in the header
+%%include \artcitid{num} for the article citation id
+%%include \lp to print last page of the article
+%%include \setcounter{page}{pagenum} for the exact starting page of the article
+
+\doinum{12.3456/s78910-011-012-3}
+\artcitid{\#\#\#\#}
+\volnum{000}
+\year{2025}
+\pgrange{1--}
+\setcounter{page}{1}
+\lp{1}
+
+
+\section{Introduction}
+
+The hyperfine transition line of neutral hydrogen (\HI{}) provides a powerful tool for probing the structure and dynamics of the Milky Way and other galaxies. Spin-spin coupling between the electron and proton of neutral hydrogen atom breaks the spin degeneracy of its $1s$ ground state and produces two hyperfine levels with an energy gap $\Delta E$ given by:
+\begin{equation}
+    \Delta E = \frac{4 g_p \hbar^4}{3 m_p m_e^2 c^2 a_0^4} = 5.874 \,\mu\text{eV}, 
+\end{equation}
+where all symbols have their usual physical meaning (see \citeauthor{griffiths2018quantum},\citeyear{griffiths2018quantum}). The frequency $\nu$ of the photon emitted in a transition from the triplet state to the singlet state, using Planck's formula relating energy and frequency, is
+\begin{equation}
+    \nu = \frac{\Delta E}{h} = 1420.405\,\text{MHz}.
+\end{equation}
+Dutch astronomer Hendrik van de Hulst predicted the existence of this radio spectral line in 1944\cite{vandeHulst1945}. Jan Oort recognised that, due to its long wavelength, such a spectral line would allow astronomers to probe the structure and differential rotation of the Galaxy through the extensive clouds of dust in the galactic plane that absorb all visible light within merely a few thousand light years\cite{NRAO_21cm_prediction}.
+ Since its first detection in March of 1951 by \citeauthor{ewen1951observation} \citeyear{ewen1951observation} \cite{ewen1951observation} using a horn antenna at the Lyman Laboratory of Harvard University, the 21 cm hydrogen line has become a cornerstone of astrophysical research. 
+ This emission line is a key observational feature in radio astronomy, providing critical insights into galactic rotation curves and spiral arm structures \cite{Hulst1954}, and the distribution of interstellar matter.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.48\textwidth]{horn.jpg}
+    \caption{Pyramidal Horn Radio Telescope.}
+    \label{fig:horn}
+\end{figure}
+
+In recent years, there has been a growing interest in developing accessible and low-cost radio telescope systems to enable student and amateur participation in observational radio astronomy; some of these include instruments such as the BHARAT dual-mode conical horn telescope demonstrated in \citeauthor{Mhaske2022} \citeyear{Mhaske2022} \cite{Mhaske2022}, the 91cm x 81cm aperture pyramidal horn telescope made by \citeauthor{langston2017light} \citeyear{langston2017light} \cite{langston2017light}, and the 70 cm x 60 cm aperture pyramidal horn designed by \citeauthor{Pandian2022-pd} \citeyear{Pandian2022-pd} \cite{Pandian2022-pd}. We present the design and implementation of a pyramidal horn radio telescope tailored for detecting the 21 cm \HI{} line, developed as part of the activities of the Radio Telescope Project\footnote{\url{https://iitr.ac.in/rtp}} of the Physics and Astronomy Club\footnote{\url{https://paac.iitr.ac.in/}} at IIT Roorkee. Our horn design emphasises mechanical simplicity and effective signal collection.
+
+The telescope system described here uses a pyramidal horn antenna optimized for operation at 1.42 GHz, combined with a low-noise receiver chain and software-defined radio (SDR) backend. The complete setup is shown in Figure~\ref{fig:horn}. The primary goal was to make a functional platform capable of detecting galactic \HI{} emission with sufficient sensitivity and resolution to allow for the study of the Milky Way’s rotation curve. The outline of the paper is as follows: Section~\ref{Construction of Horn and Waveguide} discusses the construction of the horn and waveguide. Section~\ref{The Radio Frequency Signal Chain} describes the analogue electronic components and the SDR used in the setup. Section~\ref{Simulation of Antenna Performance} then presents the electromagnetic simulations and the characterisation calculations of the antenna performance. Section~\ref{Software Architecture} discusses the GNU Radio flowgraph design. The observational strategy is presented in Section~\ref{Observational Strategy}, covering the scanning and calibration procedures. Section~\ref{Data Analysis} outlines the data analysis methodology. Finally, Section~\ref{Results and Discussion} presents the results of the observations, which include the processed galactic maps, the derived velocity curve, and the identification of spiral arms.
+
+% \begin{figure*}
+%     \centering
+%     \begin{subfigure}{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{wg0.jpeg}
+%         \caption{Waveguide with drilled hole for the probe}
+%     \end{subfigure}%
+%     \hfill
+%     \begin{subfigure}{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{wg.jpeg}
+%         \caption{Probe attached to the waveguide}
+%     \end{subfigure}
+
+%     \vskip\baselineskip
+
+%     \begin{subfigure}{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{sheet.jpeg}
+%         \caption{Laser-cut petals of the horn}
+%     \end{subfigure}%
+%     \hfill
+%     \begin{subfigure}{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{horn_0.jpeg}
+%         \caption{Folded and joined petals}
+%     \end{subfigure}
+
+%     \caption{Construction of the feedhorn assembly.}
+%     \label{fig:feedhorn_steps}
+% \end{figure*}
+
+\begin{figure*}
+    \centering
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{wg0.jpeg}
+        \caption{Waveguide with drilled hole for the probe}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{wg.jpeg}
+        \caption{Probe attached to the waveguide}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{sheet.jpeg}
+        \caption{Laser-cut petals of the horn}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{horn_0.jpeg}
+        \caption{Folded and joined petals}
+    \end{subfigure}
+    \caption{Construction of the feedhorn assembly.}
+    \label{fig:feedhorn_steps}
+\end{figure*}
+
+\section{Construction of Horn and Waveguide}
+\label{Construction of Horn and Waveguide}
+
+The feedhorn was constructed following the pyramidal design of the Digital Signal Processing in Radio Astronomy (DSPIRA) project \cite{DSPIRA2025}. The aperture dimensions were 75 cm × 60 cm, sufficiently large to allow passage through most doorways. The horn body was fabricated from 1 mm thick stainless steel sheets, which were laser-cut into trapezoidal petals with flared strips along the edges to allow assembly. The flares were bent to right angles relative to the petals by hammering them gently, after which the petals were aligned, drilled, and riveted together to form the horn structure.
+
+At the narrow end of the horn, a stainless-steel enclosure was similarly riveted to house the waveguide. A commercially available F-style 1-gallon rectangular paint thinner can was used as the waveguide cavity, chosen for its suitable dimensions of $16.8 \times 10.2 \times 24.1$~cm$^3$. The top portion of the can, including the handle and spout, was removed, and a feed port was prepared by drilling a hole in the sidewall 5.25 cm from the closed end. An N-type female 4-hole panel mount connector was screwed to the waveguide wall, with a 5.25 cm copper wire soldered to its center conductor and extending inside as the probe. The can was fitted snugly into the enclosure, allowing for easy insertion, removal, or replacement as required.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{STAND.jpeg}
+        \caption{Support stand without Feedhorn}
+    \end{subfigure}%
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{locking_mech.jpg}
+        \caption{The elevation locking mechanism}
+    \end{subfigure}
+
+    \caption{The support mechanism.}
+    \label{fig:stand}
+\end{figure}
+
+The interior surfaces of both the horn and waveguide were lined with aluminum foil tape to improve conductivity. Care was taken to ensure smooth, continuous coverage without gaps. The fabrication process is summarized in Figure~\ref{fig:feedhorn_steps}.
+A custom-built support stand was fabricated to hold and orient the feedhorn assembly, shown in Figure~\ref{fig:stand}. The frame was constructed using heavy metal tubing welded into a large square base for stability. Two vertical columns were fixed to the base, supporting a horizontal axle that allowed for rotation of the mounted feedhorn in the elevation plane. An inner frame, composed of angled iron brackets, was welded to the axle. The feedhorn assembly was fixed in this inner frame using cables. One end of the axle was equipped with a manual locking mechanism to secure the desired elevation angle. This locking mechanism comprised a steel bar ending in a cylindrical knob with a threaded hole. A locking screw passed through this knob and could be tightened into a perforated steel plate fixed to the outer frame. The plate featured an array of holes spaced 5 degrees apart distributed along a semi-circular arc, corresponding to different elevation angles. By aligning the screw with the desired hole and tightening it, the feedhorn's elevation could be fixed securely, preventing any unintended motion during observation.
+
+
+\section{The Radio Frequency Signal Chain}
+\label{The Radio Frequency Signal Chain}
+\begin{figure*}[ht!]
+    \centering
+    \includegraphics[width=\textwidth]{HI_pipeline.png}
+    \caption{Block diagram of the RF signal chain.}
+    \label{fig: RF_chain_block_diagram}
+\end{figure*}
+
+\begin{figure*}[ht!]
+    \centering
+    \includegraphics[width=\textwidth]{RF_text.png}
+    \caption{Image of the RF signal chain.}
+    \label{fig: electronics}
+\end{figure*}
+
+The radio frequency (RF) front-end of the pyramidal horn telescope was designed to receive and amplify the weak signals at the neutral hydrogen (\HI{}) line frequency of 1.42\,GHz. It consists of a low-noise amplifier (LNA), a wideband amplifier, and a band-pass filter. The conditioned RF signal was then digitized using a HackRF One software-defined radio (SDR) and subsequently processed and stored on a Raspberry Pi 5 single-board computer. The block diagram and image of the RF signal chain is shown in Figures~\ref{fig: RF_chain_block_diagram} and~\ref{fig: electronics}.
+
+
+\subsection{Low-Noise Amplifier (LNA)}
+
+The LNA used in the system was the Nooelec SAWbird + H1, a compact, self-contained module specifically designed for hydrogen line observations near 1.42\,GHz.  
+It features a sharp band-pass filter with high out-of-band rejection and provides a typical gain of $\sim 40$\,dB within a 65\,MHz bandwidth centered at the target frequency.  
+The module exhibits a low noise figure of $\sim 0.8$\,dB and operates with a nominal current draw of 120\,mA.  
+The LNA was powered from one port of a dual-USB phone charger via a micro-USB cable.  
+The SMA female connector of the LNA was connected to the N female connector in the probe via an N male–SMA male adapter and a right-angle SMA male–female connector.
+
+The LNA alone provides sufficient gain for the detection of the \HI{} line without necessarily requiring any of the subsequent amplification and filtering stages. This is demonstrated in Figure~\ref{fig:first_light}, where the telescope achieved first light using only the LNA and the SDR. In the photograph, the horn antenna, LNA, SDR, and a laptop displaying the spectrum with the \HI{} line spike visible are shown during the first light test, conducted immediately after the horn was initially assembled, as the Galactic plane transited the local zenith.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.48\textwidth]{first_light.jpg}
+    \caption{First light of the telescope on 7 August 2023.}
+    \label{fig:first_light}
+\end{figure}
+
+
+\subsection{Wideband Amplifier}
+
+Following the LNA, the signal was further amplified using the Mini-Circuits ZX60-1614LN-S wideband amplifier. This component offers a noise figure of $\sim 0.5$\,dB, a gain of $\sim 14$\,dB, and a third-order intercept point (IP3) of $+30$\,dBm at 1420\,MHz. It operates over the frequency range of 1217--1620\,MHz using a DC supply voltage between 11\,V and 13\,V, with a typical operating current of 42\,mA (maximum 50\,mA).
+The second port of the aforementioned dual-USB phone charger powered the wideband amplifier, with the 5\,V and ground lines extracted from the USB connection and soldered to an XL6009 DC–DC step-up converter, whose output was adjusted to 13\,V using the onboard potentiometer and then connected to the amplifier.
+
+
+\subsection{Band-Pass Filter}
+
+A Mini-Circuits ZX75BP-1500-S+ lumped-element LC band-pass filter was employed to isolate the desired frequency band. This filter passes signals in the 1350\,MHz to 1650\,MHz range, attenuating out-of-band noise and interference while preserving the integrity of the hydrogen line signal.
+
+\subsection{Software-Defined Radio Receiver}
+
+Signal digitization was performed using the HackRF One, a versatile software-defined radio capable of both transmission and reception over a wide frequency range from 1\,MHz to 6\,GHz. This open-source, half-duplex transceiver supports a sampling rate of up to 20 million samples per second and provides 8-bit quadrature sampling (8-bit I and 8-bit Q). It is operated as a USB peripheral and is compatible with GNU Radio for signal processing and analysis.
+
+\section{Simulation of Antenna Performance}
+\label{Simulation of Antenna Performance}
+Electromagnetic (EM) simulations of the antenna were performed in CST Studio\cite{cststudio2025}, a commercial EM analysis software package. The radiation pattern of the horn antenna was computed in the far-field (Fraunhofer) radiation zone. Figure~\ref{fig:radiation_pattern} shows the simulated two-dimensional and three-dimensional radiation patterns. The radiation pattern was analysed to determine the full-width at half-maximum (FWHM) of the main lobe, which was $18.1^\circ$ in the E-plane and $21.3^\circ$ in the H-plane. The simulated maximum gain is $18.5$~dBi, which was used to normalize the radiation patterns shown in Figure~\ref{fig:2d_radiation_pattern}.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{radiation_pattern_2d.png}
+        \caption{Normalized radiation patterns in the E-plane and H-plane.}
+        \label{fig:2d_radiation_pattern}
+        \end{subfigure}%
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{3D.png}
+        \caption{Three-dimensional simulated radiation pattern of the horn antenna.}
+        \label{fig:3d_radiation_pattern}
+
+    \end{subfigure}
+    
+        \caption{Simulated radiation characteristics of the horn antenna at 1420 MHz.}
+    \label{fig:radiation_pattern}
+\end{figure}
+
+The effective aperture area $A_\mathrm{e}$ for a gain ($G$) of $18.5$~dBi and wavelength ($\lambda$) is calculated as:
+
+\begin{equation}
+    A_\mathrm{e} = \frac{\lambda^{2} G}{4 \pi} = 0.251~\text{m}^2.
+\end{equation}
+
+The aperture efficiency $\eta$ is then obtained as:
+\begin{equation}
+    \eta = \frac{A_\mathrm{e}}{A_\mathrm{phys}} = 55.8\%,
+\end{equation}
+where $A_\mathrm{phys}$ is the physical aperture area of the horn. The total noise figure of the receiver chain, $NF_\mathrm{total}$, is calculated using the Friis formula\cite{1966raas.book.....K}:  
+\begin{equation}
+NF_{\text{total}} = NF_1 + \sum_{i=2}^{n} \frac{NF_i - 1}{\prod_{j=1}^{i-1} G_j},
+\end{equation}
+where $NF_i$ and $G_j$ are the noise figure and gain of the $i$-th and $j$-th stages respectively, and $n$ is the total number of stages.  
+
+For the present setup, a total noise figure $NF_\mathrm{total} \sim 0.80004$\,dB is obtained using two terms of the formula. This corresponds to a noise temperature of approximately $60.68$\,K at a reference temperature of $300$\,K. It is well known that the overall noise figure is dominated by the first amplifying stage, which is also true in the present experimental setup, as evidenced by the first stage of the RF chain, the LNA, having a noise figure of $\sim 0.8$\,dB.
+
+
+\section{Software Architecture}
+\label{Software Architecture}
+
+\subsection{GNU Radio Flowgraph Design}
+\begin{figure*}
+    \centering
+    \includegraphics[width=\textwidth]{HI_DSP.png}
+    \caption{GNU Radio Flowchart. The blocks in the blue box (1) define usage options, imports, and variables. The blocks in the red box (2) show the RTL-SDR source, polyphase filter, and FFT calculation block. Following that, the blocks in the green box (3) perform integration, averaging, and file output. The blocks in the orange boxes (4 and 5) include all QT GUI display modules, while those in the pink box (6) manage the options for the GUI modules.}
+    \label{fig: GNU Radio Flowchart}
+\end{figure*}
+
+The software spectrometer was implemented using a custom GNU Radio flowgraph, as shown in Figure~\ref{fig: GNU Radio Flowchart}, that performed a series of signal processing steps tailored for hydrogen line observations. The modular structure of the flowgraph allows for real-time visualization of system temperature, gain, and signal spectrum, as well as user control over integration time, frequency settings, and output modes.
+
+\subsection{Fourier Transform Pipeline}
+The HackRF SDR receives the RF signal centred around the 21 cm hydrogen line. The receiver frequency was set to 1419.5 MHz within GNU Radio. A stream-to-vector block segmented the incoming data stream into vectors of length 4096. To enable efficient spectral estimation and reduce spectral leakage, the data was passed through a polyphase filter bank that applies window functions with increasing delays. The outputs were combined and fed into a Fast Fourier Transform (FFT) block to compute the frequency spectrum.
+
+To estimate power spectral density (PSD), the Fourier Transform output was multiplied by its complex conjugate. The resulting real-valued power spectrum was integrated over multiple windows, enhancing the signal-to-noise ratio. The final output was visualized in real-time using QT GUI sinks and saved continuously for post-processing as well.
+
+\subsection{Data Logging and Storage Format}
+The processed spectra were timestamped and stored in CSV files using the Python \texttt{csv\_filesink} block within the GNU Radio environment. Each file name includes the acquisition time, allowing for easy temporal referencing. Calibration intervals: hot load measurements and drift scan segments are marked for later analysis.
+
+The system was designed for unattended operation. When data logging is enabled, new files are automatically created and written to at each integration interval. This automation ensures reliable and continuous data acquisition over long observation sessions.
+
+\section{Observational Strategy}
+\label{Observational Strategy}
+
+\subsection{Scanning}
+The antenna was aligned along the local meridian (North–South direction), allowing the centre of the beam to sweep across the sky from the northern to the southern horizon through the zenith when movement was not locked. At discrete elevation angles ranging from near the Celestial North Pole down to the southern horizon, the antenna was fixed, and the sky was allowed to drift past the beam over a full 24-hour period. This resulted in a series of drift scans at different declinations, enabling coverage of the entire visible sky over time.
+
+\subsection{Calibration}
+Between each change in elevation, i.e., after each complete drift scan, the antenna was manually pointed toward the ground for more than an hour. This position served as the hot load, assumed to have a brightness temperature of approximately 300 K. For cold load calibration, each drift scan was examined to identify regions with the highest galactic latitude, i.e., areas farthest from the galactic plane, where the contribution from neutral hydrogen is minimal. These regions predominantly contain only atmospheric emission, cosmic microwave background (CMB), and receiver noise, and are therefore used to define the cold load reference, assumed to have a brightness temperature of approximately 10 K.
+
+The peak brightness of the \HI{} line in the collected spectra is significantly less than the peak brightness in the spectra obtained from radio telescopes with better spatial resolution, such as in the HI4PI all-sky database of Galactic \HI{}\cite{HI4PI}, which is based on the Effelsberg-Bonn \HI{} Survey (EBHIS)\cite{EBHIS} and the Galactic All-Sky Survey (GASS)\cite{McClure-Griffiths_2009}. This is because the temperature detected at an antenna $T_A$ is 
+\begin{equation}
+    T_A = \frac{\int_0^{2\pi} \int_0^{\pi} G(\theta, \phi) \, T_b(\theta, \phi) \, sin(\theta) \, d\theta \, d\phi} {\int_0^{2\pi} \int_0^{\pi} G(\theta, \phi) \, sin(\theta) \, d\theta \, d\phi},
+\end{equation}
+where $G(\theta, \phi)$ is the antenna gain pattern, and $T_b(\theta, \phi)$ is the brightness temperature of the sky.
+\section{Data Analysis}
+\label{Data Analysis}
+
+
+\subsection{RFI Detection and Mitigation}
+
+Radio-frequency interference (RFI) appears in the spectra as narrow, high-amplitude spikes at specific frequencies. To suppress these contaminating features, we first applied a threshold-based flagging method. After flagging, we fit a sum of narrow Gaussian functions plus a smooth baseline to the affected regions. Each Gaussian was centred at a detected RFI spike, and its parameters (amplitude, width, centre) were optimized to model the shape of the interference. The fitted RFI model was then subtracted from the raw spectrum.
+
+This multi-Gaussian approach was implemented using Python and enabled the restoration of underlying galactic signals while effectively removing narrowband interference. The RFI mitigation was applied only for galactic longitudes between 0° and 270° because, beyond this range, the signals from the \HI{} line were sufficiently redshifted to overlap with the RFI, which prevents effective filtering. 
+
+\subsection{Galactic Mapping}
+
+Following RFI mitigation, we averaged all calibrated spectra corresponding to each sky position, binned in equatorial coordinates. Averaging multiple observations enhanced the signal-to-noise ratio and reduced random noise.
+
+For each region, we fit the averaged spectrum using a sum of Gaussian profiles plus a constant baseline. Among the fitted components, the Gaussian with the largest amplitude was selected, and its peak value was used as a proxy for the \HI{} signal strength at that location. The result was a map of neutral hydrogen intensity across the observed sky regions.
+
+\subsection{Doppler Velocity Calculation}
+
+The observed frequency shift of the \HI{} 21-cm line was converted into a Doppler velocity using the radio definition:
+
+\begin{equation}
+v = c \frac{\Delta f}{f_0},
+\end{equation}
+
+
+where \( f_0 = 1420.4058 \) MHz is the rest frequency, \( \Delta f = f_0 - f_{\text{obs}} \), and \( c \) is the speed of light. This yields the line-of-sight velocity relative to the observer's frame on Earth.
+
+To convert these velocities to the Local Standard of Rest (LSR) frame\cite{fghigo_radvelcalc}, a two-step correction was applied:
+
+\begin{enumerate}
+  \item The barycentric velocity of Earth at the time of observation was calculated using the geographic location of the telescope and the observation time.
+  \item The solar peculiar motion with respect to the LSR was calculated by adopting the values \((U, V, W) = (11.1, 12.24, 7.25)\) km/s, following the determination by \citeauthor{2010MNRAS.403.1829S} \citeyear{2010MNRAS.403.1829S} \cite{2010MNRAS.403.1829S}, where, \(U\) is directed radially inwards toward the Galactic centre, \(V\) is along the direction of Galactic rotation, and \(W\) points vertically upwards toward the North Galactic Pole. 
+\end{enumerate}
+
+Both the barycentric and solar peculiar velocities were projected onto the line of sight (LOS) towards the target source by taking the dot product of each velocity vector with the unit vector along the LOS. The sum of these two projections was taken as the velocity correction required, and was computed individually for each observation using the target's coordinates and the time of observation.
+
+
+
+\subsection{Velocity–Radius Curve Estimation}
+\label{Velocity–Radius Curve Estimation}
+
+To estimate the Galactic rotation curve, we employed the tangent-point method within the inner Galaxy range \( 0^\circ < \ell < 90^\circ \). For a given Galactic longitude \( \ell \), the tangent point is the location along the line of sight that is closest to the Galactic center, where the line is tangent to a circular orbit.
+
+At the tangent point, the maximum line-of-sight velocity \( v_{\text{max}} \) is observed. This velocity was identified from the spectral data by selecting the peak Gaussian component exceeding a preset threshold. For each longitude bin, we compute the corresponding Galactocentric radius and rotation velocity using:
+
+\begin{equation}
+R = R_0 \sin \ell,
+\quad
+V(R) = v_{\text{max}} + V_0 \sin \ell
+\end{equation}
+
+where \( R_0 \) is the distance of the Sun from the Galactic center and \( V_0 \) is the Solar orbital speed.
+
+The uncertainty in \( V(R) \) was estimated from the standard deviation of the Gaussian fit (i.e., its width), while the uncertainty in \( R \) was derived from the longitude bin width. These calculations were implemented in Python by binning the data, extracting \( v_{\text{max}} \) from the Gaussian fits, and computing the rotation curve point-by-point.
+
+\subsection{Spiral Arm Structure Derivation}
+
+To infer the large-scale spiral structure of the Milky Way, we transformed the measured line-of-sight velocities into Galactocentric coordinates. For each Gaussian component at each galactic longitude, the corresponding Galactocentric radius $R$ was determined by numerically solving the equation of motion under the assumption of a flat Galactic rotation curve with constant circular velocity $V(R) = V_0$. Root-finding was carried out using the Brent algorithm, ensuring stable convergence even in cases where analytical inversion was not feasible.  
+
+
+
+
+\section{Results and Discussion}
+\label{Results and Discussion}
+
+\subsection{Sky Maps}
+
+After calibrating and processing the spectral data, sky maps were generated to visualise the distribution of neutral hydrogen (HI) across the observed regions. These maps show the intensity of the 21-cm line signal at different sky positions, providing a direct view of the concentration of \HI{}.
+
+\begin{figure}[ht!]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Galactic_Grid_Plot.png}
+        \caption{Heatmap in equatorial coordinate system.}
+        \label{fig:galactic_heatmap_ra_dec}
+    \end{subfigure}
+
+    \vspace{0.5cm} % space between figures
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Galactic_Heatmap_Aitoff_Binned.png}
+        \caption{Heatmap in Aitoff projection of Galactic coordinates.}
+        \label{fig:galactic_heatmap_aitoff}
+    \end{subfigure}
+
+    \caption{Comparison of Galactic heatmaps: (a) in equatorial coordinates and (b) in Aitoff projection of Galactic coordinates.}
+    \label{fig:galactic_heatmaps_combined}
+\end{figure}
+
+Figure~\ref{fig:galactic_heatmap_ra_dec} was created using equatorial coordinates (Right Ascension and Declination), while Figure~\ref{fig:galactic_heatmap_aitoff} used Galactic coordinates projected with an Aitoff projection. These maps trace the structure of the Galactic plane, where the \HI{} signal is strongest, and show a gradual decrease in intensity at higher Galactic latitudes, as expected.
+
+\subsection{Rotation Curve}
+\begin{figure*}
+    \centering
+    \includegraphics[width=0.9\textwidth]{rotation_curve.png}
+    \caption{The Velocity-Radius rotation curve for the Milky Way galaxy.}
+    \label{fig:rotation_curve}
+\end{figure*}
+
+The Doppler shifts observed in the \HI{} spectral lines were used to estimate the rotation curve of the Milky Way. Using the tangent point method, as described in Section~\ref{Velocity–Radius Curve Estimation}, for longitudes between 0° and 90°, the maximum line-of-sight velocities were extracted and used to calculate the circular velocity of Galactic rotation at different radii from the Galactic centre.
+
+The resulting rotation curve, shown in Figure~\ref{fig:rotation_curve}, is consistent with the general trend reported in the literature\cite{liu2008hydrogen}. The curve rises steeply near the Galactic centre, reflecting the increasing enclosed mass at small radii, and then gradually flattens at larger distances from the centre. This flatness supports the presence of dark matter, which provides the additional gravitational pull needed to maintain higher-than-expected rotation speeds at large distances\cite{Corbelli_2000}.
+
+
+\begin{figure*}[ht!]
+    \centering
+    \includegraphics[width=0.85\textwidth]{spiral_structure.png}
+    \caption{The structure of the Milky Way galaxy.}
+    \label{fig:spiral_structure}
+\end{figure*}
+
+\subsection{Spiral Arm Structure}
+
+Figure~\ref{fig:spiral_structure} shows the distribution of $(x,y)$ points with error bars, mapping the spiral arm tracers of \HI{} in the Galactic plane. The Sun and Galactic centre are marked as references, with the solar circle ($R=R_0$) and schematic trajectories of the major Milky Way spiral arms\cite{10.1093/mnras/stad3350} overlaid for context.  
+
+
+
+\section{Conclusion}
+
+The construction and working of the pyramidal horn radio telescope to detect \HI{} line is presented in this work. Our pyramidal horn radio telescope successfully detected the Galactic 21 cm \HI{} line and produced spectra suitable for mapping the hydrogen distribution and deriving the Milky Way rotation curve and the spiral arm structure. Despite limitations imposed by the sensitivity, beamwidth, and RFI contamination, the results reproduce the expected rotation curve and reveal large-scale Galactic structure, demonstrating the effectiveness of this low-cost design and methodology.
+% increase this -- add more detai
+Future work in the Radio Telescope Project of the Physics and Astronomy Club will focus on advancing the observational and instrumental capabilities. Building on earlier work where a small Ku-band TV dish was motorised into a small radio telescope\cite{Bhattacharjee:2024jvi}, we intend to replace its feed with one capable of observing the hydrogen line and equip it with the same electronics and software as the current horn system. Operating multiple such antennas in interferometric mode opens up new possibilities for higher-resolution studies. In parallel, efforts are underway to construct a 5-meter radio dish, which in its initial stage will operate in a fixed zenith mode for hydrogen-line observations. This dish will subsequently be motorised to enable full-sky scanning and upgraded with higher-sensitivity feeds and backends, ultimately enabling pulsar observations and timing studies \cite{Grover2024}.
+
+
+%%Appendix
+
+% \appendix
+
+% \section{An appendix section}
+% Text goes here (Radhakrishnan 1980).
+% \begin{equation}
+% x=a+b+c
+% \end{equation}
+
+% \vspace{-2em}
+
+% \section{Another appendix section}
+% Text goes here.
+% \begin{equation}
+% y^2=ax+b+c
+% \end{equation}
+% \vspace{-3em}
+
+%%Use section* for acknowledgements
+\section*{Acknowledgements}
+
+We are grateful to the anonymous reviewers for their valuable comments and suggestions. We thank Bhal Chandra Joshi (NCRA--TIFR) for generously sharing his expertise and providing guidance in technical challenges. We are specially grateful to T. Prabu (RRI) for his extensive support, including contributions to several sections of this work. Their suggestions and critical feedback were instrumental in shaping the direction of this research. KB extends his gratitude to his peers, Ayush Ashray Nishad, Krish Shah, and Shivam Singh Aswal, for their assistance in constructing much of the experimental setup. We thank the technical and administrative staff of the Department of Physics, the Student Technical Council, and the Tinkering Lab at IIT Roorkee for facilitating smooth access to facilities and equipment.\vspace{-1em}
+
+%%use \balance somewhere in the left column of the last page to balance the two columns in the end page
+
+%%References section
+
+\bibliographystyle{plainnat}
+\bibliography{main}
+
+
+% \begin{theunbibliography}{}
+% \vspace{-1.5em}
+
+% \bibitem [{\citenamefont {Griffiths}\ and\ \citenamefont
+%   {Schroeter}(2018)}]{griffiths2018quantum}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {D.~J.}\ \bibnamefont
+%   {Griffiths}}\ and\ \bibinfo {author} {\bibfnamefont {D.~F.}\ \bibnamefont
+%   {Schroeter}},\ } {\emph {\bibinfo {title} {Introduction to
+%   Quantum Mechanics}}},\ \bibinfo {edition} {3rd}\ ed.\ (\bibinfo  {publisher}
+%   {Cambridge University Press},\ \bibinfo {address} {Cambridge, United
+%   Kingdom},\ \bibinfo {year} {2018})\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {van~de Hulst}(1945)}]{vandeHulst1945}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {H.~C.}\ \bibnamefont
+%   {van~de Hulst}},\ }\bibfield  {title} {\bibinfo {title} {Radiogolven uit het
+%   wereldruim: Ii. herkomst der radiogolven},\ } {\bibfield
+%   {journal} {\bibinfo  {journal} {Nederlandsch Tijdschrift voor Natuurkunde}\
+%   }\textbf {\bibinfo {volume} {11}},\ \bibinfo {pages} {210} (\bibinfo {year}
+%   {1945})}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {{National Radio Astronomy
+%   Observatory}}()}]{NRAO_21cm_prediction}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibnamefont {{National Radio
+%   Astronomy Observatory}}},\ } {\bibinfo {title} {Prediction of
+%   21cm line radiation}},\ \bibinfo {howpublished}
+%   {\url{https://www.gb.nrao.edu/fgdocs/HI21cm/21cm.html}}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {Ewen}\ and\ \citenamefont
+%   {Purcell}(1951)}]{ewen1951observation}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {H.~I.}\ \bibnamefont
+%   {Ewen}}\ and\ \bibinfo {author} {\bibfnamefont {E.~M.}\ \bibnamefont
+%   {Purcell}},\ }\bibfield  {title} {\bibinfo {title} {Observation of a line in
+%   the galactic radio spectrum: Radiation from galactic hydrogen at 1,420
+%   mc./sec.},\ }\href {https://doi.org/10.1038/168356a0} {\bibfield  {journal}
+%   {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {168}},\ \bibinfo
+%   {pages} {356} (\bibinfo {year} {1951})}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {{van de Hulst}}\ \emph {et~al.}(1954)\citenamefont
+%   {{van de Hulst}}, \citenamefont {{Muller}},\ and\ \citenamefont
+%   {{Oort}}}]{Hulst1954}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {H.~C.}\ \bibnamefont
+%   {{van de Hulst}}}, \bibinfo {author} {\bibfnamefont {C.~A.}\ \bibnamefont
+%   {{Muller}}},\ and\ \bibinfo {author} {\bibfnamefont {J.~H.}\ \bibnamefont
+%   {{Oort}}},\ }\bibfield  {title} {\bibinfo {title} {{The spiral structure of
+%   the outer part of the Galactic System derived from the hydrogen emission at
+%   21 cm wavelength}},\ } {\bibfield  {journal} {\bibinfo
+%   {journal} {Bulletin of the Astronomical Institutes of the Netherlands}\
+%   }\textbf {\bibinfo {volume} {12}},\ \bibinfo {pages} {117} (\bibinfo {year}
+%   {1954})}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {Mhaske}\ \emph {et~al.}(2022)\citenamefont {Mhaske},
+%   \citenamefont {Bagchi}, \citenamefont {Joshi}, \citenamefont {Jacob},\ and\
+%   \citenamefont {K.~T.}}]{Mhaske2022}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.~A.}\ \bibnamefont
+%   {Mhaske}}, \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {Bagchi}},
+%   \bibinfo {author} {\bibfnamefont {B.~C.}\ \bibnamefont {Joshi}}, \bibinfo
+%   {author} {\bibfnamefont {J.}~\bibnamefont {Jacob}},\ and\ \bibinfo {author}
+%   {\bibfnamefont {P.}~\bibnamefont {K.~T.}},\ }\bibfield  {title} {\bibinfo
+%   {title} {A bose horn antenna radio telescope (bharat) design for 21 cm
+%   hydrogen line experiments for radio astronomy teaching},\ }\href
+%   {https://doi.org/10.1119/5.0065381} {\bibfield  {journal} {\bibinfo
+%   {journal} {American Journal of Physics}\ }\textbf {\bibinfo {volume} {90}},\
+%   \bibinfo {pages} {948} (\bibinfo {year} {2022})}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {Langston}(2017)}]{langston2017light}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {G.}~\bibnamefont
+%   {Langston}},\ }\href
+%   {https://www.gb.nrao.edu/~glangsto/LightWorkMemo014r9.pdf} {\bibinfo {title}
+%   {Light work memo 14: Galactic map of december+january observations}}
+%   (\bibinfo {year} {2017})\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {Pandian}\ \emph {et~al.}(2022)\citenamefont
+%   {Pandian}, \citenamefont {Ganesh}, \citenamefont {Inbanathan}, \citenamefont
+%   {Ragavendra}, \citenamefont {Somashekar},\ and\ \citenamefont
+%   {Prabu}}]{Pandian2022-pd}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {B.~A.}\ \bibnamefont
+%   {Pandian}}, \bibinfo {author} {\bibfnamefont {L.}~\bibnamefont {Ganesh}},
+%   \bibinfo {author} {\bibfnamefont {S.~S.~R.}\ \bibnamefont {Inbanathan}},
+%   \bibinfo {author} {\bibfnamefont {K.~B.}\ \bibnamefont {Ragavendra}},
+%   \bibinfo {author} {\bibfnamefont {R.}~\bibnamefont {Somashekar}},\ and\
+%   \bibinfo {author} {\bibfnamefont {T.}~\bibnamefont {Prabu}},\ }\bibfield
+%   {title} {\bibinfo {title} {Galaxy rotation curve measurements with low cost
+%   21 cm radio telescope},\ } {\bibfield  {journal} {\bibinfo
+%   {journal} {S{\=a}dhan{\=a}}\ }\textbf {\bibinfo {volume} {47}},\ \bibinfo
+%   {pages} {68} (\bibinfo {year} {2022})}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {{West Virginia University Research Experience for
+%   Teachers}}()}]{DSPIRA2025}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibnamefont {{West Virginia
+%   University Research Experience for Teachers}}},\ } {\bibinfo
+%   {title} {Digital signal processing in radio astronomy (dspira) lessons}},\
+%   \bibinfo {howpublished}
+%   {\url{https://wvurail.org/dspira-lessons/}}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {{Dassault Systèmes Simulia
+%   Corp.}}(2025)}]{cststudio2025}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Dassault Systèmes
+%   Simulia Corp.}}},\ }\href
+%   {https://www.3ds.com/products/simulia/cst-studio-suite} {\bibinfo {title}
+%   {{CST Studio Suite}}} (\bibinfo {year} {2025}),\ \bibinfo {note} {3D
+%   Electromagnetic Analysis Software}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {{Kraus}}(1966)}]{1966raas.book.....K}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.~D.}\ \bibnamefont
+%   {{Kraus}}},\ } {\emph {\bibinfo {title} {{Radio astronomy}}}}\
+%   (\bibinfo {year} {1966})\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {{HI4PI Collaboration:}}\ \emph
+%   {et~al.}(2016)\citenamefont {{HI4PI Collaboration:}}, \citenamefont {{Ben
+%   Bekhti, N.}}, \citenamefont {{Flöer, L.}}, \citenamefont {{Keller, R.}},
+%   \citenamefont {{Kerp, J.}}, \citenamefont {{Lenz, D.}}, \citenamefont
+%   {{Winkel, B.}}, \citenamefont {{Bailin, J.}}, \citenamefont {{Calabretta, M.
+%   R.}}, \citenamefont {{Dedes, L.}}, \citenamefont {{Ford, H. A.}},
+%   \citenamefont {{Gibson, B. K.}}, \citenamefont {{Haud, U.}}, \citenamefont
+%   {{Janowiecki, S.}}, \citenamefont {{Kalberla, P. M. W.}}, \citenamefont
+%   {{Lockman, F. J.}}, \citenamefont {{McClure-Griffiths, N. M.}}, \citenamefont
+%   {{Murphy, T.}}, \citenamefont {{Nakanishi, H.}}, \citenamefont {{Pisano, D.
+%   J.}},\ and\ \citenamefont {{Staveley-Smith, L.}}}]{HI4PI}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibnamefont {{HI4PI
+%   Collaboration:}}}, \bibinfo {author} {\bibnamefont {{Ben Bekhti, N.}}},
+%   \bibinfo {author} {\bibnamefont {{Flöer, L.}}}, \bibinfo {author}
+%   {\bibnamefont {{Keller, R.}}}, \bibinfo {author} {\bibnamefont {{Kerp, J.}}},
+%   \bibinfo {author} {\bibnamefont {{Lenz, D.}}}, \bibinfo {author}
+%   {\bibnamefont {{Winkel, B.}}}, \bibinfo {author} {\bibnamefont {{Bailin,
+%   J.}}}, \bibinfo {author} {\bibnamefont {{Calabretta, M. R.}}}, \bibinfo
+%   {author} {\bibnamefont {{Dedes, L.}}}, \bibinfo {author} {\bibnamefont
+%   {{Ford, H. A.}}}, \bibinfo {author} {\bibnamefont {{Gibson, B. K.}}},
+%   \bibinfo {author} {\bibnamefont {{Haud, U.}}}, \bibinfo {author}
+%   {\bibnamefont {{Janowiecki, S.}}}, \bibinfo {author} {\bibnamefont
+%   {{Kalberla, P. M. W.}}}, \bibinfo {author} {\bibnamefont {{Lockman, F. J.}}},
+%   \bibinfo {author} {\bibnamefont {{McClure-Griffiths, N. M.}}}, \bibinfo
+%   {author} {\bibnamefont {{Murphy, T.}}}, \bibinfo {author} {\bibnamefont
+%   {{Nakanishi, H.}}}, \bibinfo {author} {\bibnamefont {{Pisano, D. J.}}},\ and\
+%   \bibinfo {author} {\bibnamefont {{Staveley-Smith, L.}}},\ }\bibfield  {title}
+%   {\bibinfo {title} {Hi4pi: a full-sky hi survey based on ebhis and gass},\
+%   }\href {https://doi.org/10.1051/0004-6361/201629178} {\bibfield  {journal}
+%   {\bibinfo  {journal} {A\&A}\ }\textbf {\bibinfo {volume} {594}},\ \bibinfo
+%   {pages} {A116} (\bibinfo {year} {2016})}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {{Winkel, B.}}\ \emph {et~al.}(2016)\citenamefont
+%   {{Winkel, B.}}, \citenamefont {{Kerp, J.}}, \citenamefont {{Flöer, L.}},
+%   \citenamefont {{Kalberla, P. M. W.}}, \citenamefont {{Ben Bekhti, N.}},
+%   \citenamefont {{Keller, R.}},\ and\ \citenamefont {{Lenz, D.}}}]{EBHIS}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Winkel, B.}}},
+%   \bibinfo {author} {\bibnamefont {{Kerp, J.}}}, \bibinfo {author}
+%   {\bibnamefont {{Flöer, L.}}}, \bibinfo {author} {\bibnamefont {{Kalberla, P.
+%   M. W.}}}, \bibinfo {author} {\bibnamefont {{Ben Bekhti, N.}}}, \bibinfo
+%   {author} {\bibnamefont {{Keller, R.}}},\ and\ \bibinfo {author} {\bibnamefont
+%   {{Lenz, D.}}},\ }\bibfield  {title} {\bibinfo {title} {The effelsberg-bonn hi
+%   survey: Milky way gas - first data release},\ }\href
+%   {https://doi.org/10.1051/0004-6361/201527007} {\bibfield  {journal} {\bibinfo
+%    {journal} {A\&A}\ }\textbf {\bibinfo {volume} {585}},\ \bibinfo {pages}
+%   {A41} (\bibinfo {year} {2016})}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {McClure-Griffiths}\ \emph {et~al.}(2009)\citenamefont
+%   {McClure-Griffiths}, \citenamefont {Pisano}, \citenamefont {Calabretta},
+%   \citenamefont {Ford}, \citenamefont {Lockman}, \citenamefont
+%   {Staveley-Smith}, \citenamefont {Kalberla}, \citenamefont {Bailin},
+%   \citenamefont {Dedes}, \citenamefont {Janowiecki}, \citenamefont {Gibson},
+%   \citenamefont {Murphy}, \citenamefont {Nakanishi},\ and\ \citenamefont
+%   {Newton-McGee}}]{McClure-Griffiths_2009}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {N.~M.}\ \bibnamefont
+%   {McClure-Griffiths}}, \bibinfo {author} {\bibfnamefont {D.~J.}\ \bibnamefont
+%   {Pisano}}, \bibinfo {author} {\bibfnamefont {M.~R.}\ \bibnamefont
+%   {Calabretta}}, \bibinfo {author} {\bibfnamefont {H.~A.}\ \bibnamefont
+%   {Ford}}, \bibinfo {author} {\bibfnamefont {F.~J.}\ \bibnamefont {Lockman}},
+%   \bibinfo {author} {\bibfnamefont {L.}~\bibnamefont {Staveley-Smith}},
+%   \bibinfo {author} {\bibfnamefont {P.~M.~W.}\ \bibnamefont {Kalberla}},
+%   \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {Bailin}}, \bibinfo
+%   {author} {\bibfnamefont {L.}~\bibnamefont {Dedes}}, \bibinfo {author}
+%   {\bibfnamefont {S.}~\bibnamefont {Janowiecki}}, \bibinfo {author}
+%   {\bibfnamefont {B.~K.}\ \bibnamefont {Gibson}}, \bibinfo {author}
+%   {\bibfnamefont {T.}~\bibnamefont {Murphy}}, \bibinfo {author} {\bibfnamefont
+%   {H.}~\bibnamefont {Nakanishi}},\ and\ \bibinfo {author} {\bibfnamefont
+%   {K.}~\bibnamefont {Newton-McGee}},\ }\bibfield  {title} {\bibinfo {title}
+%   {Gass: The parkes galactic all-sky survey. i. survey description, goals, and
+%   initial data release},\ }\href {https://doi.org/10.1088/0067-0049/181/2/398}
+%   {\bibfield  {journal} {\bibinfo  {journal} {The Astrophysical Journal
+%   Supplement Series}\ }\textbf {\bibinfo {volume} {181}},\ \bibinfo {pages}
+%   {398} (\bibinfo {year} {2009})}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {Ghigo}()}]{fghigo_radvelcalc}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {F.}~\bibnamefont
+%   {Ghigo}},\ }\href
+%   {https://www.gb.nrao.edu/~fghigo/gbt/setups/radvelcalc.html} {\bibinfo
+%   {title} {Calculate radial velocities of the gbt}}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {{Sch{\"o}nrich}}\ \emph {et~al.}(2010)\citenamefont
+%   {{Sch{\"o}nrich}}, \citenamefont {{Binney}},\ and\ \citenamefont
+%   {{Dehnen}}}]{2010MNRAS.403.1829S}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {R.}~\bibnamefont
+%   {{Sch{\"o}nrich}}}, \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont
+%   {{Binney}}},\ and\ \bibinfo {author} {\bibfnamefont {W.}~\bibnamefont
+%   {{Dehnen}}},\ }\bibfield  {title} {\bibinfo {title} {{Local kinematics and
+%   the local standard of rest}},\ }\href
+%   {https://doi.org/10.1111/j.1365-2966.2010.16253.x} {\bibfield  {journal}
+%   {\bibinfo  {journal} {\mnras}\ }\textbf {\bibinfo {volume} {403}},\ \bibinfo
+%   {pages} {1829} (\bibinfo {year} {2010})},\ \Eprint
+%   {https://arxiv.org/abs/0912.3693} {arXiv:0912.3693 [astro-ph.GA]}
+%   \BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {Liu}\ and\ \citenamefont
+%   {Chronopoulos}(2008)}]{liu2008hydrogen}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {L.}~\bibnamefont
+%   {Liu}}\ and\ \bibinfo {author} {\bibfnamefont {C.}~\bibnamefont
+%   {Chronopoulos}},\ }\href
+%   {https://web.mit.edu/lululiu/Public/8.14/21cm/21cm.pdf} {\bibinfo {title}
+%   {The hydrogen 21-cm line and its applications to radio astrophysics}}
+%   (\bibinfo {year} {2008})\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {Corbelli}\ and\ \citenamefont
+%   {Salucci}(2000)}]{Corbelli_2000}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {E.}~\bibnamefont
+%   {Corbelli}}\ and\ \bibinfo {author} {\bibfnamefont {P.}~\bibnamefont
+%   {Salucci}},\ }\bibfield  {title} {\bibinfo {title} {The extended rotation
+%   curve and the dark matter halo of m33},\ }\href
+%   {https://doi.org/10.1046/j.1365-8711.2000.03075.x} {\bibfield  {journal}
+%   {\bibinfo  {journal} {Monthly Notices of the Royal Astronomical Society}\
+%   }\textbf {\bibinfo {volume} {311}},\ \bibinfo {pages} {441–447} (\bibinfo
+%   {year} {2000})}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {Denyshchenko}\ \emph {et~al.}(2023)\citenamefont
+%   {Denyshchenko}, \citenamefont {Fedorov}, \citenamefont {Akhmetov},
+%   \citenamefont {Velichko},\ and\ \citenamefont
+%   {Dmytrenko}}]{10.1093/mnras/stad3350}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {S.~I.}\ \bibnamefont
+%   {Denyshchenko}}, \bibinfo {author} {\bibfnamefont {P.~N.}\ \bibnamefont
+%   {Fedorov}}, \bibinfo {author} {\bibfnamefont {V.~S.}\ \bibnamefont
+%   {Akhmetov}}, \bibinfo {author} {\bibfnamefont {A.~B.}\ \bibnamefont
+%   {Velichko}},\ and\ \bibinfo {author} {\bibfnamefont {A.~M.}\ \bibnamefont
+%   {Dmytrenko}},\ }\bibfield  {title} {\bibinfo {title} {Determining the
+%   parameters of the spiral arms of the galaxy from kinematic tracers based on
+%   gaia dr3 data},\ }\href {https://doi.org/10.1093/mnras/stad3350} {\bibfield
+%   {journal} {\bibinfo  {journal} {Monthly Notices of the Royal Astronomical
+%   Society}\ }\textbf {\bibinfo {volume} {527}},\ \bibinfo {pages} {1472}
+%   (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {Bhattacharjee}\ \emph {et~al.}(2024)\citenamefont
+%   {Bhattacharjee}, \citenamefont {Shah}, \citenamefont {Grover}, \citenamefont
+%   {Barman}, \citenamefont {Shukla},\ and\ \citenamefont
+%   {Arumugam}}]{Bhattacharjee:2024jvi}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {K.}~\bibnamefont
+%   {Bhattacharjee}}, \bibinfo {author} {\bibfnamefont {K.}~\bibnamefont {Shah}},
+%   \bibinfo {author} {\bibfnamefont {H.}~\bibnamefont {Grover}}, \bibinfo
+%   {author} {\bibfnamefont {J.}~\bibnamefont {Barman}}, \bibinfo {author}
+%   {\bibfnamefont {A.}~\bibnamefont {Shukla}},\ and\ \bibinfo {author}
+%   {\bibfnamefont {P.}~\bibnamefont {Arumugam}},\ }\bibfield  {title} {\bibinfo
+%   {title} {{11.2 GHz Motorized Small Radio Telescope constructed from Satellite
+%   TV Dish}},\ }in\ \href {https://doi.org/10.46620/ursi_rsrc24/0532ohr1404}
+%   {\emph {\bibinfo {booktitle} {6th URSI Regional Conference on Radio
+%   Science}}}\ (\bibinfo {year} {2024})\BibitemShut {NoStop}%
+% \bibitem [{\citenamefont {{Grover}}\ \emph {et~al.}(2024)\citenamefont
+%   {{Grover}}, \citenamefont {{Joshi}}, \citenamefont {{Singha}}, \citenamefont
+%   {{G{\"u}gercino{\v{g}}lu}}, \citenamefont {{Arumugam}}, \citenamefont
+%   {{Bandyopadhyay}}, \citenamefont {{Chibueze}}, \citenamefont {{Desai}},
+%   \citenamefont {{Eya}}, \citenamefont {{Kundu}},\ and\ \citenamefont
+%   {{Urama}}}]{Grover2024}%
+%   \BibitemOpen
+%   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {H.}~\bibnamefont
+%   {{Grover}}}, \bibinfo {author} {\bibfnamefont {B.~C.}\ \bibnamefont
+%   {{Joshi}}}, \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {{Singha}}},
+%   \bibinfo {author} {\bibfnamefont {E.}~\bibnamefont
+%   {{G{\"u}gercino{\v{g}}lu}}}, \bibinfo {author} {\bibfnamefont
+%   {P.}~\bibnamefont {{Arumugam}}}, \bibinfo {author} {\bibfnamefont
+%   {D.}~\bibnamefont {{Bandyopadhyay}}}, \bibinfo {author} {\bibfnamefont
+%   {J.~O.}\ \bibnamefont {{Chibueze}}}, \bibinfo {author} {\bibfnamefont
+%   {S.}~\bibnamefont {{Desai}}}, \bibinfo {author} {\bibfnamefont {I.~O.}\
+%   \bibnamefont {{Eya}}}, \bibinfo {author} {\bibfnamefont {A.}~\bibnamefont
+%   {{Kundu}}},\ and\ \bibinfo {author} {\bibfnamefont {J.~O.}\ \bibnamefont
+%   {{Urama}}},\ }\bibfield  {title} {\bibinfo {title} {{The ORT and the uGMRT
+%   pulsar monitoring program: Pulsar timing irregularities \& the Gaussian
+%   process realisation}},\ }\href {https://doi.org/10.1017/pasa.2024.96}
+%   {\bibfield  {journal} {\bibinfo  {journal} {\pasa}\ }\textbf {\bibinfo
+%   {volume} {41}},\ \bibinfo {eid} {e102} (\bibinfo {year} {2024})},\ \Eprint
+%   {https://arxiv.org/abs/2405.14351} {arXiv:2405.14351 [astro-ph.HE]}
+%   \BibitemShut {NoStop}%
+
+
+
+
+
+  
+% \bibitem[Griffiths(2018)]{griffiths2018quantum}
+% D.~J.~Griffiths and D.~F.~Schroeter,
+% \textit{Introduction to Quantum Mechanics}, 3rd ed.,
+% Cambridge University Press, Cambridge, United Kingdom, 2018.
+
+
+
+
+
+% \bibitem{latexcompanion}
+% Clark D. H., Caswell J. L. 1976, MNRAS, 174, 267
+% \bibitem{latexcompanion}
+% Dickey, J. M., Salpeter, E. E., Terzian, Y. 1978, Astrophys. J. Suppl. Ser., 36, 77
+% \bibitem{latexcompanion}
+% Radhakrishnan, G. C. {\em et al.} 1980, in Evans A., Bode M. F., eds, Non-Solar Gamma Rays (COSPAR), Pergamon Press, Oxford, p. 163
+% \bibitem{latexcompanion}
+% Starrfield S., Iliadis C., Hix W. R. 2008, in Bode M. F., Evans A., eds, Classical Novae, 2nd edition, Cambridge University Press, Cambridge, p. 77
+% \bibitem{latexcompanion}
+% Van Loon J. Th. 2008, in Evans A. et al., eds, R S Ophiuchi (2006) and the Recurrent Nova Phenomenon, ASP Conference Series, Volume 401, p. 90
+% \bibitem{latexcompanion}
+% Zwicky, F. 1957, Morphological Astronomy, Springer-Verlag, Berlin, p. 258
+
+
+
+% \end{theunbibliography}
+
+\end{document}
+

@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+import os
+import urllib.request
+import time
+from tqdm import tqdm
+tqdm(dynamic_ncols=True)
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+# Base URL with placeholders for l and b
+base_url = ("https://www.astro.uni-bonn.de/hisurvey/AllSky_gauss/download.php"
+            "?ral={l:.3f}&decb={b:.3f}&csys=0&beam=1.000&vmin=-400.00&vmax=400.00")
+
+downloads_dir = os.path.expanduser("~/Downloads")
+target_dir = os.path.join(os.getcwd(), "HI_spectra")
+
+os.makedirs(target_dir, exist_ok=True)
+
+# Generate all (l, b) coordinate pairs
+coordinates = []
+l_val = 0.0
+# while l_val <= 360.0 + 1e-6:
+#     b_val = -20.0
+#     while b_val <= 20.0 + 1e-6:
+#         coordinates.append((l_val, b_val))
+#         b_val = round(b_val + 1.0, 6)
+#     l_val = round(l_val + 1.0, 6)
+while l_val <= 360.0 + 1e-6:
+    b_val = -90.0
+    while b_val <= -20.0 + 1e-6:
+        coordinates.append((l_val, b_val))
+        b_val = round(b_val + 1.0, 6)
+    l_val = round(l_val + 1.0, 6)
+    b_val = 20.0
+    while b_val <= 90.0 + 1e-6:
+        coordinates.append((l_val, b_val))
+        b_val = round(b_val + 1.0, 6)
+    l_val = round(l_val + 1.0, 6)
+
+total_iterations = len(coordinates)
+
+def download_chunk(coords_chunk, pbar):
+    """Download a chunk of spectrum files."""
+    errors = []
+    for l_val, b_val in coords_chunk:
+        url = base_url.format(l=l_val, b=b_val)
+        fname = f"spectrum_l{l_val:.1f}_b{b_val:.1f}.txt"
+        download_path = os.path.join(downloads_dir, fname)
+        target_path = os.path.join(target_dir, fname)
+        try:
+            urllib.request.urlretrieve(url, download_path)
+            os.rename(download_path, target_path)
+        except Exception as e:
+            errors.append(f"ERROR at l={l_val}, b={b_val}: {e}")
+        pbar.update(1)
+    return errors
+
+# Split coordinates into chunks for each worker
+max_workers = 10  # Adjust this number based on your needs
+chunk_size = (len(coordinates) + max_workers - 1) // max_workers
+coord_chunks = [coordinates[i:i + chunk_size] for i in range(0, len(coordinates), chunk_size)]
+
+# Parallel download with progress bar
+with tqdm(total=total_iterations, desc="Downloading spectra") as pbar:
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = [executor.submit(download_chunk, chunk, pbar) for chunk in coord_chunks]
+        for future in as_completed(futures):
+            errors = future.result()
+            for error_msg in errors:
+                tqdm.write(error_msg)
